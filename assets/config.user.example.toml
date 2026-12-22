@@ -1,0 +1,33 @@
+# ~/.grok/config.toml — safer defaults for daily use of Grok Build.
+# Merge these tables into your file; keys you already set keep your value.
+# Source: Grok Build user guide (05-configuration, 18-sandbox, 22-permissions-and-safety, 26-config-reference).
+
+[features]
+telemetry = "off"                 # product analytics. Coding-data sharing is separate: run /privacy
+
+[telemetry]
+trace_upload = false              # keep session traces on this machine
+
+[shell_environment_policy]
+inherit = "core"                  # commands get PATH, HOME and a few basics
+ignore_default_excludes = false   # and never *KEY*, *SECRET*, *TOKEN* variables
+
+[sandbox]
+profile = "workspace"             # write only to the project, ~/.grok and temp dirs
+
+[ui]
+permission_mode = "ask"           # "auto" for fewer prompts; "always-approve" only for CI with deny rules
+
+[permission]
+deny = [
+  "Read(**/.env*)", "Edit(**/.env*)",
+  "Read(**/*.pem)", "Edit(**/*.pem)",
+  "Read(**/id_*)",  "Edit(**/id_*)",
+  "Bash(rm -rf *)",
+  "Bash(git push --force*)",
+]
+
+# Turn off a vendor you do not want Grok to read (all are on by default):
+# [compat.cursor]
+# skills = false
+# hooks = false

@@ -1,0 +1,21 @@
+# <repo>/.grok/config.toml — project file. Only MCP servers, plugins and permission
+# rules are read from a project file; everything else belongs in ~/.grok/config.toml.
+# Project MCP servers load only after you trust the folder (grok --trust).
+
+[permission]
+deny = [
+  "Read(**/.env*)", "Edit(**/.env*)",
+  "Read(**/*.pem)", "Edit(**/*.pem)",
+  "Bash(rm -rf *)",
+  "Bash(git push --force*)",
+]
+allow = [
+  "Bash(git status*)",
+  "Bash(git diff*)",
+  "Bash(npm test*)",
+]
+
+# [mcp_servers.github]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-github"]
+# Keep tokens out of this file. Export them in your shell instead.

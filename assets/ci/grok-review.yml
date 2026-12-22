@@ -1,0 +1,34 @@
+# GitHub Actions: read-only code review of a pull request with Grok Build (headless).
+# Copy to .github/workflows/grok-review.yml. Add the repository secret XAI_API_KEY
+# (an API key from console.x.ai). The job only reads code and writes the review to the
+# job summary; it does not comment on the PR or push anything.
+name: grok-review
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Grok Build
+        run: |
+          curl -fsSL https://x.ai/cli/install.sh | bash
+          echo "$HOME/.grok/bin" >> "$GITHUB_PATH"   # adjust if the installer prints another path
+      - name: Review the diff
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff "$BASE"...HEAD > /tmp/pr.diff
+          grok -p "Review the change in /tmp/pr.diff against the repository. List real bugs and security problems first, then smaller issues. Give file and line for each. Do not edit files." \
+            --tools "read_file,grep,list_dir" \
+            --max-turns 30 \
+            --sandbox read-only \
+            --output-format json > /tmp/review.json
+          jq -r '.text' /tmp/review.json >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"\nTurns: \(.num_turns)  Cost: $\(.total_cost_usd)"' /tmp/review.json >> "$GITHUB_STEP_SUMMARY"

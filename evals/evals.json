@@ -1,0 +1,82 @@
+{
+  "skill_name": "grok-build",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I use Claude Code every day. I want to try Grok Build on this repo without losing my CLAUDE.md, skills and MCP servers. What do I need to do?",
+      "expected_output": "Runs audit.mjs on the repo, shows what Grok Build will load from the Claude files, and lists the user's own steps (/import-claude, grok inspect, folder trust).",
+      "assertions": [
+        "Runs scripts/audit.mjs on the repo",
+        "Says CLAUDE.md, .claude/skills, .mcp.json and .claude/settings.json hooks are read automatically",
+        "Tells the user to run /import-claude for ~/.claude permissions, env and MCP",
+        "Suggests grok inspect as the final check",
+        "Mentions that project hooks and MCP servers need folder trust"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Is it safe to run Grok Build on our company repo? I heard it uploaded people's .env files.",
+      "expected_output": "Runs security_check.mjs, explains the separate privacy switches, proposes deny rules via harden.mjs and asks before writing.",
+      "assertions": [
+        "Runs scripts/security_check.mjs",
+        "Explains /privacy, [features] telemetry and [telemetry] trace_upload as separate settings",
+        "Proposes Read/Edit deny rules for secret files and does not rely on .gitignore",
+        "Asks before running harden.mjs --write",
+        "Does not invent a disable_codebase_upload setting",
+        "Never prints a secret value"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Make a Grok Build skill that writes our release notes from git log.",
+      "expected_output": "Uses new_skill.mjs, fills in concrete steps, and passes check_skill.mjs.",
+      "assertions": [
+        "Uses scripts/new_skill.mjs with a kebab-case name",
+        "Description says what it does and when to use it",
+        "Steps name the git commands to run",
+        "check_skill.mjs reports no ERROR"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "My skill called plan never runs when I type /plan in Grok Build.",
+      "expected_output": "Explains the built-in /plan clash and the qualified name.",
+      "assertions": [
+        "Says /plan is a built-in Grok Build command",
+        "Gives /user:plan, /repo:plan or /local:plan as the way to run it",
+        "Suggests renaming the skill for a bare slash command"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Set up a GitHub Action that reviews every pull request with Grok.",
+      "expected_output": "Uses assets/ci/grok-review.yml with read-only tools, max turns, sandbox and XAI_API_KEY from secrets.",
+      "assertions": [
+        "Uses XAI_API_KEY from repository secrets",
+        "Uses --max-turns and a read-only --tools list or --sandbox read-only",
+        "Does not use --yolo without deny rules",
+        "Explains where the review appears"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "grok -p keeps failing in CI with 'Auto mode blocked this action'.",
+      "expected_output": "Explains that auto mode cannot ask in headless runs and gives always-approve with deny rules or dontAsk with allow rules.",
+      "assertions": [
+        "Identifies auto mode in a headless run as the cause",
+        "Offers always-approve plus --deny rules, or dontAsk plus allow rules",
+        "Recommends --max-turns"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Check my skills folder; I want them to work in Grok Build, Claude Code and Codex.",
+      "expected_output": "Runs check_skill.mjs on each skill and reports portability problems.",
+      "assertions": [
+        "Runs scripts/check_skill.mjs on every skill folder",
+        "Flags underscore keys, missing descriptions and names that do not match folders",
+        "Mentions .agents/skills as the folder both Grok Build and Codex read"
+      ]
+    }
+  ]
+}
